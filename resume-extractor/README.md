@@ -38,10 +38,14 @@ data/
 
 evaluation/
     evaluate.py
+    evaluate_unseen.py
     experiment.py
+    unseen_resumes/
+    unseen_ground_truth.json
 
 tests/
     test_extractor.py
+    test_messy_resumes.py
 
 README.md
 NOTES.md
@@ -110,6 +114,29 @@ This calculates:
 - Skills accuracy
 - Overall field accuracy
 
+Run the 10 more varied resumes:
+
+python -m evaluation.evaluate_unseen
+
+This also reports precision, recall and F1 for skills.
+
+Run the experiment that did not help:
+
+python -m evaluation.experiment
+
+Results:
+
+| Field | 25 clean resumes | 10 varied resumes |
+|---|---|---|
+| Name | 100% | 90% |
+| Email | 100% | 100% |
+| Experience | 100% | 90% |
+| Skills | 100% | 100% |
+| All fields | 100% | 95% |
+
+From January 2027 the varied total is 92.5%, because one resume
+ends in "Present". NOTES.md explains this and the failures.
+
 ## Tests
 
 Run:
@@ -131,22 +158,22 @@ All email addresses use reserved example domains.
 
 - Name extraction assumes the candidate's name
   appears near the beginning of the resume.
-- Experience extraction uses explicit statements
-  or calendar-year date ranges.
-- Month-level date calculations are not supported.
-- Skills are limited to a predefined dictionary.
+- Stated years of experience are used before dates,
+  even if they describe only one skill.
+- Skills are limited to a predefined dictionary and its aliases.
+- If there is a skills section, skills elsewhere are ignored.
 - Go, C and R are only detected in lists or after words
   like "in", "with" or "using", to avoid matching ordinary text.
 - Study years are ignored only when an Education heading
   or a degree name marks them.
-- Multiple email addresses are not disambiguated.
-- Multilingual names are not fully supported.
+- The first email address found is always used.
+- Names in non-Latin scripts are not fully supported.
 
 ## Future improvements
 
 - Add multilingual name recognition.
 - Support PDF and DOCX resumes.
-- Improve experience calculation using month-level dates.
-- Add skill aliases and normalization.
+- Use a fixed date in the evaluation.
+- Add more skills and aliases.
 - Introduce confidence scores.
 - Compare rule-based extraction with an NER model.

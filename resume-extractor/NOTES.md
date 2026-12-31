@@ -46,7 +46,11 @@ and non-deterministic output.
 
 ### Decision 2: Dictionary-based skill extraction
 
-I created a predefined list of technical skills.
+I created a predefined list of technical skills, with
+aliases such as sklearn for Scikit-learn and k8s for Kubernetes.
+
+If the resume has a skills section, only that section is read.
+Otherwise the whole resume except education is searched.
 
 Each skill is matched using token boundaries.
 
@@ -85,89 +89,117 @@ I use exact-match accuracy for each field.
 For skills, I compare sets instead of lists
 because skill ordering is not important.
 
-The evaluation command is:
+There are two evaluation sets:
+
+| Field | 25 clean resumes | 10 varied resumes |
+|---|---|---|
+| Name | 25/25 (100%) | 9/10 (90%) |
+| Email | 25/25 (100%) | 10/10 (100%) |
+| Experience | 25/25 (100%) | 9/10 (90%) |
+| Skills | 25/25 (100%) | 10/10 (100%) |
+| All fields | 100/100 (100%) | 38/40 (95%) |
+
+Commands:
 
 python -m evaluation.evaluate
 
-The evaluation reports field-level accuracy
-and micro-average accuracy.
+python -m evaluation.evaluate_unseen
 
-## 5. Five important failure cases
+How to read these numbers:
 
-The following are known failure modes identified
-through manual edge-case analysis.
+- The 25 clean resumes are short and simple, so 100% there
+  does not mean the extractor is perfect.
+- The 10 varied resumes are not a true held-out test. The commit
+  that added them also changed the extractor, and that change
+  raised their score from 36/40 to 38/40.
+- Resume 08 in the varied set says "January 2023 - Present".
+  Its expected value of 4 years is correct in December 2026.
+  From January 2027 it counts as a failure and the total
+  becomes 37/40 (92.5%).
 
-They are not claimed as failures observed in the
-25 clean benchmark examples.
+## 5. Five worst failures
 
-### Failure 1: Multilingual candidate names
+The first two come from the varied evaluation set. That set has
+only two failures, so the other three are inputs I tried separately.
 
-Example:
+### Failure 1: Sentence fragment returned as a name
 
-नाम: अर्जुन शर्मा
+Varied set, 09.txt. The resume has no name.
 
-The current name extraction pattern is ASCII-based.
+Expected: null
 
-It may return null.
+Actual: "MongoDB and AWS."
 
-Improvement:
-Use Unicode-aware name recognition or multilingual NER.
-
-### Failure 2: Multiple names in a resume
-
-Example:
-
-John Smith - Recruiter
-
-Candidate: Maria Lopez
-
-The current heuristic might extract John Smith
-instead of Maria Lopez.
+Why: any line of 2 to 4 alphabetic words near the top can be
+a name unless it contains a blocked word. Dots are ignored, and
+skill names are not blocked.
 
 Improvement:
-Prioritize candidate-labelled sections and
-understand document context.
+Reject lines that contain known skills or words like "and".
 
-### Failure 3: Multiple email addresses
+### Failure 2: Stated years against exact dates
 
-Example:
+Varied set, 07.txt.
+
+Expected: 3.1
+
+Actual: 3.0
+
+Why: the resume says "3 years of experience" but its dates,
+February 2022 - February 2025, cover 37 months. The extractor
+trusts the stated number first. The label uses the dates, so
+this is partly a labelling choice.
+
+Improvement:
+Decide on one rule and label every resume with it.
+
+### Failure 3: Wrong email address
+
+Input:
 
 Reference: manager@example.com
 Candidate: maria@example.com
 
-The extractor returns the first email.
+Expected: maria@example.com
 
-This might be the wrong address.
+Actual: manager@example.com
 
-Improvement:
-Prioritize email addresses in candidate contact sections.
-
-### Failure 4: Skill aliases
-
-Example:
-
-Python, sklearn, ML, AWS
-
-The dictionary may recognize Python and AWS
-but miss sklearn and ML.
+Why: the extractor returns the first email it finds.
 
 Improvement:
-Introduce a skill alias mapping and normalization layer.
+Ignore emails on lines labelled as references.
 
-### Failure 5: Month-level experience
+### Failure 4: Years for one skill taken as the total
 
-Example:
+Input:
 
-January 2020 - June 2023
+2 years experience in SQL
+Acme 2015 - 2023
 
-The current date parser supports year-level ranges
-but not month-level calculations.
+Expected: 8
 
-It may return null.
+Actual: 2.0
+
+Why: a stated number of years always wins over dates,
+even when it describes a single skill.
 
 Improvement:
-Parse month and year using a date parser
-and calculate the exact duration.
+Skip phrases followed by "in" or "with" and a skill name.
+
+### Failure 5: Skill the candidate does not have
+
+Input:
+
+No experience with Docker
+
+Expected: no skills
+
+Actual: Docker
+
+Why: matching looks only at the skill word, not its context.
+
+Improvement:
+Ignore skills that follow words like "no" or "without".
 
 ## 6. An experiment that did not help
 
@@ -204,25 +236,27 @@ representative benchmark.
 
 ## 7. Current limitations
 
-The dataset is synthetic and relatively clean.
+Both datasets are synthetic, and the varied set is small.
 
-The skill dictionary is limited.
+The skill dictionary is limited. Skills such as Rust and
+Kafka are missing, and "ML" is not an alias for Machine Learning.
 
-The experience calculation does not account for
-part-time work or employment gaps at month-level precision.
+"I excel at" is matched as the skill Excel.
 
-The name extraction heuristic is not multilingual.
+Unlisted job titles above the name, such as "Growth Hacker",
+can be returned as the name.
+
+Names in Latin letters with accents work, but the Hindi example
+"नाम: अर्जुन शर्मा" returns null.
 
 ## 8. What I would do with another day
 
-1. Expand the dataset with more realistic resumes.
-2. Add multilingual name recognition.
-3. Improve date and experience calculations.
-4. Add skill aliases.
-5. Introduce confidence scores.
-6. Compare regex extraction against an NER model.
-7. Add precision, recall and F1 evaluation for skills.
-8. Test extraction against noisy and malformed resumes.
+1. Fix the five failures above and add a test for each.
+2. Write a larger test set and keep it separate from development.
+3. Use a fixed date in the evaluation so "Present" is repeatable.
+4. Add more skills and aliases.
+5. Support names in more scripts.
+6. Compare the rules against an NER model.
 
 ## 9. Conclusion
 
