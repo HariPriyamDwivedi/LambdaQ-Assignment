@@ -375,9 +375,6 @@ def extract_experience(text):
 # ---------------------------------------------------------
 # SKILL EXTRACTION
 # ---------------------------------------------------------
-
-
-
 def skill_pattern(skill):
     """Build a safe pattern for matching a skill."""
 
@@ -404,26 +401,98 @@ def build_alias_pattern(alias):
     return skill_pattern(alias)
 
 
+
 def extract_skills(text):
-    """Extract canonical skills and avoid substring false positives."""
+    """Extract skills using section-aware matching."""
 
     text = normalize_text(text)
+
+    skill_headers = {
+        "skills",
+        "technical skills",
+        "core skills",
+        "core competencies",
+        "technical competencies",
+        "key skills",
+        "technologies",
+        "technology stack",
+        "tools and technologies",
+        "programming skills",
+    }
+
+    non_skill_headers = {
+        "summary",
+        "professional summary",
+        "profile",
+        "professional profile",
+        "objective",
+        "career objective",
+        "experience",
+        "work experience",
+        "professional experience",
+        "employment history",
+        "education",
+        "academic background",
+        "projects",
+        "personal projects",
+        "certifications",
+        "achievements",
+        "contact",
+        "contact information",
+        "personal details",
+    }
+
+    lines = [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip()
+    ]
+
+    skill_lines = []
+    in_skill_section = False
+    found_skill_section = False
+
+    for line in lines:
+
+        header = line.lower().strip(" :|-•\t")
+
+        if header in skill_headers:
+            in_skill_section = True
+            found_skill_section = True
+            continue
+
+        if header in non_skill_headers:
+            in_skill_section = False
+            continue
+
+        if in_skill_section:
+            skill_lines.append(line)
+
+    # If no dedicated skill section exists, use the original
+    # whole-resume extraction strategy as a fallback.
+    search_text = (
+        "\n".join(skill_lines)
+        if found_skill_section
+        else text
+    )
+
     found = []
 
     for canonical, aliases in SKILL_ALIASES.items():
 
         if canonical in {"C", "R", "Go"}:
-            if skill_pattern(canonical).search(text):
+            if skill_pattern(canonical).search(search_text):
                 found.append(canonical)
                 continue
 
         for alias in aliases:
 
-            if build_alias_pattern(alias).search(text):
+            if build_alias_pattern(alias).search(search_text):
                 found.append(canonical)
                 break
 
     return found
+
 
 
 
