@@ -1,21 +1,79 @@
+
 import re
+import unicodedata
 from datetime import date
 
-SKILLS = [
-    "Python", "SQL", "AWS", "Java", "Spring Boot", "Docker",
-    "JavaScript", "React", "Node.js", "Machine Learning",
-    "TensorFlow", "C++", "Git", "PostgreSQL", "Django",
-    "Redis", "HTML", "CSS", "C#", ".NET", "Azure", "Flask",
-    "SQLite", "Kubernetes", "Excel", "Power BI", "Go",
-    "Figma", "PyTorch", "NLP", "TypeScript", "Angular",
-    "Ruby", "Rails", "Tableau", "C", "Linux", "FastAPI",
-    "Terraform", "R", "Statistics", "Scikit-learn",
-    "Pandas", "PHP", "Laravel", "MySQL", "MongoDB"
-]
 
-# Skills that are also ordinary words or letters. These only count
-# when they appear like an item in a list or after "in", "with", "using".
-AMBIGUOUS_SKILLS = {"C", "R", "Go"}
+# ---------------------------------------------------------
+# SKILLS AND ALIASES
+# ---------------------------------------------------------
+
+SKILL_ALIASES = {
+    "Python": ["python"],
+    "SQL": ["sql", "structured query language"],
+    "AWS": ["aws", "amazon web services"],
+    "Java": ["java"],
+    "Spring Boot": ["spring boot"],
+    "Docker": ["docker"],
+    "React": ["react", "reactjs", "react.js"],
+    "Node.js": ["node.js", "nodejs", "node js"],
+    "Machine Learning": ["machine learning"],
+    "TensorFlow": ["tensorflow"],
+    "C++": ["c++"],
+    "Git": ["git", "github"],
+    "PostgreSQL": ["postgresql", "postgres", "psql"],
+    "Django": ["django"],
+    "Redis": ["redis"],
+    "HTML": ["html", "html5"],
+    "CSS": ["css", "css3"],
+    "C#": ["c#", "c sharp"],
+    ".NET": [".net", "dotnet", "dot net"],
+    "Azure": ["azure", "microsoft azure"],
+    "Flask": ["flask"],
+    "SQLite": ["sqlite"],
+    "Kubernetes": ["kubernetes", "k8s"],
+    "Excel": ["excel", "microsoft excel"],
+    "Power BI": ["power bi", "powerbi"],
+    "Go": ["golang"],
+    "Figma": ["figma"],
+    "PyTorch": ["pytorch"],
+    "NLP": ["nlp", "natural language processing"],
+    "TypeScript": ["typescript", "ts"],
+    "Angular": ["angular"],
+    "Ruby": ["ruby"],
+    "Rails": ["rails", "ruby on rails"],
+    "Tableau": ["tableau"],
+    "C": ["c language"],
+    "Linux": ["linux"],
+    "FastAPI": ["fastapi"],
+    "Terraform": ["terraform"],
+    "R": ["r language"],
+    "Statistics": ["statistics"],
+    "Scikit-learn": ["scikit-learn", "sklearn"],
+    "Pandas": ["pandas"],
+    "PHP": ["php"],
+    "Laravel": ["laravel"],
+    "MySQL": ["mysql"],
+    "MongoDB": ["mongodb", "mongo db"],
+    "JavaScript": ["javascript", "java script"],
+
+}
+
+# Month names and abbreviations.
+MONTHS = {
+    "jan": 1, "january": 1,
+    "feb": 2, "february": 2,
+    "mar": 3, "march": 3,
+    "apr": 4, "april": 4,
+    "may": 5,
+    "jun": 6, "june": 6,
+    "jul": 7, "july": 7,
+    "aug": 8, "august": 8,
+    "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10,
+    "nov": 11, "november": 11,
+    "dec": 12, "december": 12,
+}
 
 EMAIL_RE = re.compile(
     r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"
@@ -32,19 +90,37 @@ YEARS_PHRASE_RE = re.compile(
     r"experience\b"
 )
 
-DATE_RANGE_RE = re.compile(
-    r"(?i)\b((?:19|20)\d{2})\s*(?:-|–|—|to)\s*"
-    r"(present|current|(?:19|20)\d{2})\b"
+# Supports:
+# Jan 2021 - Mar 2024
+# January 2021 to March 2024
+# 01/2021 - 03/2024
+# 2021 - 2024
+MONTH_OR_YEAR = (
+    r"(?:"
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|"
+    r"Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|"
+    r"Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+    r"\.?\s+\d{4}"
+    r"|\d{1,2}/\d{4}"
+    r"|\d{4}"
+    r")"
 )
 
-# Job titles and section headings that look like names.
-NOT_A_NAME_RE = re.compile(
-    r"(?i)\b(resume|curriculum vitae|engineer|developer|analyst|"
-    r"manager|designer|scientist|consultant|architect|administrator|"
-    r"specialist|assistant|director|intern|"
-    r"summary|objective|profile|skills|experience|education|"
-    r"employment|projects|certifications|contact)\b"
+DATE_RANGE_RE = re.compile(
+    rf"(?i)\b({MONTH_OR_YEAR})\s*"
+    rf"(?:-|–|—|to|until)\s*"
+    rf"(present|current|now|{MONTH_OR_YEAR})\b"
 )
+
+NOT_A_NAME_WORDS = {
+    "resume", "curriculum", "vitae", "engineer", "developer",
+    "analyst", "manager", "designer", "scientist", "consultant",
+    "architect", "administrator", "specialist", "assistant",
+    "director", "intern", "summary", "objective", "profile",
+    "skills", "experience", "education", "employment",
+    "projects", "certifications", "contact", "professional",
+    "technical", "background", "references",
+}
 
 EDUCATION_HEADING_RE = re.compile(
     r"(?i)^\s*(?:education|academic background|qualifications)\s*(?::|$)"
@@ -52,76 +128,122 @@ EDUCATION_HEADING_RE = re.compile(
 
 OTHER_HEADING_RE = re.compile(
     r"(?i)^\s*(?:(?:work|professional|career|employment)\s+)?"
-    r"(?:experience|employment|history|"
-    r"skills|technical skills|projects|certifications|summary)\s*:?\s*$"
+    r"(?:experience|employment|history|skills|technical skills|"
+    r"projects|certifications|summary)\s*:?\s*$"
 )
 
 DEGREE_RE = re.compile(
-    r"(?i)\b(?:b\.?sc|m\.?sc|b\.?tech|m\.?tech|b\.?a|m\.?b\.?a|ph\.?d|"
-    r"bachelor(?:'?s)?|master'?s|master of|diploma|degree)\b"
+    r"(?i)\b(?:b\.?sc|m\.?sc|b\.?tech|m\.?tech|b\.?a|m\.?b\.?a|"
+    r"ph\.?d|bachelor(?:'?s)?|master'?s|master of|diploma|degree)\b"
 )
 
 
-def extract_name(lines):
-    """
-    Extract candidate name from the first few lines.
-    """
+# ---------------------------------------------------------
+# TEXT NORMALIZATION
+# ---------------------------------------------------------
 
-    # First priority: explicitly labelled name.
-    for line in lines[:8]:
+def normalize_text(text):
+    """Normalize Unicode and common formatting differences."""
+
+    text = unicodedata.normalize("NFC", text)
+
+    # Normalize unusual spaces.
+    text = text.replace("\u00a0", " ")
+    text = text.replace("\u200b", "")
+
+    return text
+
+
+# ---------------------------------------------------------
+# NAME EXTRACTION
+# ---------------------------------------------------------
+
+def is_name_candidate(candidate):
+    """Check whether a line could represent a person's name."""
+
+    candidate = unicodedata.normalize("NFC", candidate.strip())
+
+    words = candidate.split()
+
+    if not 2 <= len(words) <= 4:
+        return False
+
+    for word in words:
+
+        # Permit Unicode letters, apostrophes, periods and hyphens.
+        cleaned = word.replace("'", "").replace("’", "")
+        cleaned = cleaned.replace("-", "").replace(".", "")
+
+        if not cleaned or not cleaned.isalpha():
+            return False
+
+    if any(word.casefold() in NOT_A_NAME_WORDS for word in words):
+        return False
+
+    return True
+
+
+def extract_name(lines):
+    """Extract names from explicit labels or document headers."""
+
+    # Explicit name labels have priority.
+    for line in lines[:12]:
+
         match = re.match(
-            r"(?i)^\s*name\s*[:\-]\s*(.+?)\s*$",
+            r"(?i)^\s*(?:full\s+)?name\s*[:\-]\s*(.+?)\s*$",
             line
         )
 
         if match:
-            return match.group(1).strip()
+            candidate = match.group(1).strip()
 
-    # Second priority: plausible name in document header.
-    for line in lines[:6]:
+            if is_name_candidate(candidate):
+                return candidate
+
+    # Try plausible names in the header.
+    for line in lines[:10]:
 
         candidate = re.sub(r"\s*\|.*$", "", line).strip()
 
-        if (
-            2 <= len(candidate.split()) <= 4
-            and re.fullmatch(
-                r"[A-Za-z][A-Za-z.'-]*"
-                r"(?:\s+[A-Za-z][A-Za-z.'-]*){1,3}",
-                candidate
-            )
-            and not NOT_A_NAME_RE.search(candidate)
-        ):
+        # Remove common contact prefixes.
+        candidate = re.sub(
+            r"(?i)^(?:mr|mrs|ms|dr)\.?\s+",
+            "",
+            candidate
+        )
+
+        if is_name_candidate(candidate):
             return candidate
 
     return None
 
 
+# ---------------------------------------------------------
+# EMAIL EXTRACTION
+# ---------------------------------------------------------
+
 def extract_email(text):
-    """
-    Return the first email address found.
-    """
+    """Return the first email address found."""
 
-    matches = EMAIL_RE.findall(text)
+    match = EMAIL_RE.search(text)
 
-    return matches[0] if matches else None
+    return match.group(0) if match else None
 
+
+# ---------------------------------------------------------
+# EXPERIENCE EXTRACTION
+# ---------------------------------------------------------
 
 def remove_education(text):
-    """
-    Drop education lines so study years are not counted as work.
-    """
+    """Remove education sections to avoid counting study periods."""
 
     kept = []
-
     in_education = False
 
     for line in text.splitlines():
 
         if EDUCATION_HEADING_RE.match(line):
-
-            # "Education: BSc 2014 - 2018" is one line, not a section.
-            in_education = not re.search(r"\d", line)
-
+            in_education = not bool(re.search(r"\d", line))
             continue
 
         if OTHER_HEADING_RE.match(line):
@@ -133,15 +255,99 @@ def remove_education(text):
     return "\n".join(kept)
 
 
+def parse_date(value):
+    """
+    Convert a date string to (year, month).
+
+    Year-only dates are interpreted as January.
+    """
+
+    value = value.strip().lower()
+
+    if value in {"present", "current", "now"}:
+        today = date.today()
+        return today.year, today.month
+
+    # Month name + year.
+    match = re.fullmatch(
+        r"([a-z]+)\.?\s+(\d{4})",
+        value
+    )
+
+    if match:
+        month_name, year = match.groups()
+        month = MONTHS.get(month_name)
+
+        if month:
+            return int(year), month
+
+    # Numeric month/year.
+    match = re.fullmatch(r"(\d{1,2})/(\d{4})", value)
+
+    if match:
+        month, year = map(int, match.groups())
+
+        if 1 <= month <= 12:
+            return year, month
+
+    # Year only.
+    if re.fullmatch(r"\d{4}", value):
+        return int(value), 1
+
+    return None
+
+
+def extract_date_ranges(text):
+    """Extract employment date intervals as month indexes."""
+
+    spans = []
+
+    for start_text, end_text in DATE_RANGE_RE.findall(text):
+
+        start = parse_date(start_text)
+        end = parse_date(end_text)
+
+        if not start or not end:
+            continue
+
+        start_index = start[0] * 12 + start[1]
+        end_index = end[0] * 12 + end[1]
+
+        if end_index >= start_index:
+            spans.append((start_index, end_index))
+
+    return spans
+
+
+def merge_date_ranges(spans):
+    """Merge overlapping or adjacent employment intervals."""
+
+    if not spans:
+        return []
+
+    spans.sort()
+
+    merged = []
+
+    for start, end in spans:
+
+        if not merged or start > merged[-1][1]:
+            merged.append([start, end])
+        else:
+            merged[-1][1] = max(merged[-1][1], end)
+
+    return merged
+
+
 def extract_experience(text):
     """
-    Extract total experience.
-
-    Priority:
-    1. Explicit experience statement.
+    Experience extraction priority:
+    1. Explicit years of experience.
     2. Experience phrase.
-    3. Employment date ranges.
+    3. Month-level employment dates.
     """
+
+    text = normalize_text(text)
 
     for pattern in [EXPLICIT_YEARS_RE, YEARS_PHRASE_RE]:
 
@@ -150,90 +356,86 @@ def extract_experience(text):
         if match:
             return round(float(match.group(1)), 1)
 
-    spans = []
-
-    current_year = date.today().year
-
-    for start, end in DATE_RANGE_RE.findall(remove_education(text)):
-
-        start = int(start)
-
-        if end.lower() in ["present", "current"]:
-            finish = current_year
-        else:
-            finish = int(end)
-
-        if finish >= start:
-            spans.append((start, finish))
+    employment_text = remove_education(text)
+    spans = extract_date_ranges(employment_text)
 
     if not spans:
         return None
 
-    # Merge overlapping date ranges.
-    spans.sort()
+    merged = merge_date_ranges(spans)
 
-    merged = []
-
-    for start, finish in spans:
-
-        if not merged or start > merged[-1][1]:
-            merged.append([start, finish])
-
-        else:
-            merged[-1][1] = max(
-                merged[-1][1],
-                finish
-            )
-
-    total = sum(
-        finish - start
-        for start, finish in merged
+    total_months = sum(
+        end - start
+        for start, end in merged
     )
 
-    return round(total, 1)
+    return round(total_months / 12, 1)
+
+
+# ---------------------------------------------------------
+# SKILL EXTRACTION
+# ---------------------------------------------------------
+
 
 
 def skill_pattern(skill):
-    """
-    Build the regex that finds one skill in resume text.
-    """
+    """Build a safe pattern for matching a skill."""
 
-    if skill in AMBIGUOUS_SKILLS:
-
-        return (
+    if skill in {"C", "R", "Go"}:
+        return re.compile(
             r"(?m)(?:^[ \t]*(?:[-*•][ \t]+)?|[,;:|/(•][ \t]*"
             r"|\b(?:and|or|in|with|using)[ \t]+)"
             + re.escape(skill)
-            + r"(?=[ \t]*(?:$|[,;|/()•]|\.(?!\w)|(?:and|or)\b))"
+            + r"(?=[ \t]*(?:$|[,;|/()•]|\.(?!\w)|(?:and|or)\b))",
+            re.IGNORECASE
         )
 
-    # A dot ends the skill unless more text follows it (Node.js).
-    return (
-        r"(?<![\w.+#])"
-        + re.escape(skill)
-        + r"(?![\w+#]|\.\w)"
+    escaped = re.escape(skill)
+    escaped = escaped.replace(r"\ ", r"\s+")
+
+    return re.compile(
+        r"(?<![\w+#])" + escaped + r"(?![\w+#]|\.\w)",
+        re.IGNORECASE
     )
 
 
-def extract_skills(text):
-    """
-    Match known skills using token boundaries.
-    """
+def build_alias_pattern(alias):
+    """Build a regex for an individual skill alias."""
+    return skill_pattern(alias)
 
+
+def extract_skills(text):
+    """Extract canonical skills and avoid substring false positives."""
+
+    text = normalize_text(text)
     found = []
 
-    for skill in SKILLS:
+    for canonical, aliases in SKILL_ALIASES.items():
 
-        if re.search(skill_pattern(skill), text, re.IGNORECASE):
-            found.append(skill)
+        if canonical in {"C", "R", "Go"}:
+            if skill_pattern(canonical).search(text):
+                found.append(canonical)
+                continue
+
+        for alias in aliases:
+
+            if build_alias_pattern(alias).search(text):
+                found.append(canonical)
+                break
 
     return found
 
 
+
+
+# ---------------------------------------------------------
+# MAIN EXTRACTOR
+# ---------------------------------------------------------
+
 def extract_resume(text):
-    """
-    Main extraction function.
-    """
+    """Extract structured information from plain-text resumes."""
+
+    text = normalize_text(text)
 
     lines = [
         line.strip()
@@ -245,5 +447,5 @@ def extract_resume(text):
         "name": extract_name(lines),
         "email": extract_email(text),
         "total_years_experience": extract_experience(text),
-        "skills": extract_skills(text)
+        "skills": extract_skills(text),
     }
