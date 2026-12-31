@@ -18,7 +18,7 @@ SKILL_ALIASES = {
     "React": ["react", "reactjs", "react.js"],
     "Node.js": ["node.js", "nodejs", "node js"],
     "Machine Learning": ["machine learning"],
-    "TensorFlow": ["tensorflow"],
+    "TensorFlow": ["tensorflow", "tf"],
     "C++": ["c++"],
     "Git": ["git", "github"],
     "PostgreSQL": ["postgresql", "postgres", "psql"],
@@ -55,7 +55,7 @@ SKILL_ALIASES = {
     "Laravel": ["laravel"],
     "MySQL": ["mysql"],
     "MongoDB": ["mongodb", "mongo db"],
-    "JavaScript": ["javascript", "java script"],
+    "JavaScript": ["javascript", "java script", "js"],
 
 }
 
@@ -298,7 +298,7 @@ def parse_date(value):
 
 
 def extract_date_ranges(text):
-    """Extract employment date intervals as month indexes."""
+    """Extract employment date intervals as half-open month ranges."""
 
     spans = []
 
@@ -313,7 +313,12 @@ def extract_date_ranges(text):
         start_index = start[0] * 12 + start[1]
         end_index = end[0] * 12 + end[1]
 
-        if end_index >= start_index:
+        # Include the ending month for month-specific dates.
+        # Year-only dates retain the existing year-difference behavior.
+        if not re.fullmatch(r"\d{4}", end_text.strip()):
+            end_index += 1
+
+        if end_index > start_index:
             spans.append((start_index, end_index))
 
     return spans
@@ -398,6 +403,15 @@ def skill_pattern(skill):
 
 def build_alias_pattern(alias):
     """Build a regex for an individual skill alias."""
+
+    # Match JS only as a standalone abbreviation.
+    # Avoid matching the JS inside Node.js or Node JS.
+    if alias.lower() == "js":
+        return re.compile(
+            r"(?i)(?<![\w.+#])(?<!node )(?<!node\.)"
+            r"js(?![\w+#]|\.\w)"
+        )
+
     return skill_pattern(alias)
 
 

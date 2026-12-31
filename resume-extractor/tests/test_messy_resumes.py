@@ -277,3 +277,24 @@ def test_complex_resume_extraction(
 
     assert result["email"].casefold() == expected_email.casefold()
     assert set(result["skills"]) == expected_skills
+
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Skills\nJS, Python", ["Python", "JavaScript"]),
+        ("Skills\nPostgres, sklearn", ["PostgreSQL", "Scikit-learn"]),
+        ("Skills\nReact.js, Node JS", ["React", "Node.js"]),
+        ("Skills\nC++, JavaScript, Java", ["Java", "C++", "JavaScript"]),
+        ("Skills\nGitHub, AWS", ["AWS", "Git"]),
+        ("Skills\nPython, tf, TensorFlow", ["Python", "TensorFlow"]),
+        ("Skills\ntf", ["TensorFlow"]),
+        ("Skills\nGift, rafting, software", []),
+        ("Skills\nJavaScript, Node.js", ["Node.js", "JavaScript"]),
+        ("Skills\nTensorFlow", ["TensorFlow"]),
+    ],
+)
+def test_skill_aliases(text, expected):
+    result = extract_resume(text)
+    assert result["skills"] == expected

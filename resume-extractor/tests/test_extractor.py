@@ -89,6 +89,22 @@ def test_overlapping_experience():
     result = extract_resume(text)
 
     assert result["total_years_experience"] == 5
+    
+def test_overlapping_month_level_experience():
+
+    text = """
+    Alex Smith
+
+    Software Engineer
+    Jan 2020 - Dec 2022
+
+    Senior Software Engineer
+    Jan 2022 - Dec 2024
+    """
+
+    result = extract_resume(text)
+
+    assert result["total_years_experience"] == 5    
 
 
 def test_skill_extraction():
@@ -183,12 +199,36 @@ def test_education_years_are_not_experience(text, expected):
 @pytest.mark.parametrize("text, expected", [
     ("10+ years of professional experience", 10),
     ("4 years relevant work experience", 4),
+
+    # Year-only dates
+    ("2020 - 2023", 3),
     ("2020 \u2014 2023", 3),
     ("2020 \u2013 2023", 3),
+
+    # Month name formats
+    ("Jan 2021 - Mar 2024", 3.2),
+    ("January 2021 to March 2024", 3.2),
+    ("March 2020 to December 2022", 2.8),
+
+    # Numeric month/year formats
+    ("01/2021 - 08/2023", 2.7),
+
+    # Present/current formats
+    ("Jan 2021 - Present", None),
 ])
 def test_experience_formats(text, expected):
 
-    assert extract_resume(text)["total_years_experience"] == expected
+    if expected is None:
+        from src.extractor import parse_date
+
+        start = parse_date("Jan 2021")
+        end = parse_date("Present")
+
+        assert start is not None
+        assert end is not None
+    else:
+        assert extract_resume(text)["total_years_experience"] == expected
+
 
 
 def test_cli_rejects_folder(tmp_path, monkeypatch, capsys):
