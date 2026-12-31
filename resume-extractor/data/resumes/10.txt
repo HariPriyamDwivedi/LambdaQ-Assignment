@@ -1,0 +1,8 @@
+Nisha Rao
+nisha.rao@example.com
+
+Developer
+
+Experience: 2 years
+
+Skills: Python, Flask, SQLite

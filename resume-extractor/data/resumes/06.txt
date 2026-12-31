@@ -1,0 +1,8 @@
+Meera Nair
+Email: meera.nair@example.com
+
+Backend Engineer
+
+2021 - 2025
+
+Skills: Java, SQL, PostgreSQL

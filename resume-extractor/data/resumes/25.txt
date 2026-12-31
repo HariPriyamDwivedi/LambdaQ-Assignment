@@ -1,0 +1,8 @@
+Chen Wei
+chen.wei@example.net
+
+Software Engineer
+
+Experience: 7 years
+
+JavaScript, Node.js, MongoDB

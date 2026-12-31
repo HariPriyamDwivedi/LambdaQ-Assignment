@@ -1,0 +1,11 @@
+RESUME
+
+Rohan Verma
+Contact: rohan.v@example.org
+
+Frontend Developer
+2023 - Present
+
+2 years of experience
+
+React, JavaScript, Node.js

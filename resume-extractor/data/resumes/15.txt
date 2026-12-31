@@ -1,0 +1,8 @@
+Omar Ali
+omar.ali@example.com
+
+Research Engineer
+
+Experience: 9 years
+
+Python, PyTorch, NLP

@@ -1,0 +1,8 @@
+Samira Dasgupta
+samira.d@example.org
+
+ML Engineer
+
+Experience: 5 years
+
+Python, Scikit-learn, Pandas

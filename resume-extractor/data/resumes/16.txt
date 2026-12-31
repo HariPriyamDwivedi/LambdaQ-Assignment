@@ -1,0 +1,8 @@
+Zoya Kapoor
+zoya.k@example.com
+
+Frontend Engineer
+
+Experience: 2 years
+
+TypeScript, Angular, Git

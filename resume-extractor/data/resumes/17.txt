@@ -1,0 +1,8 @@
+Neil Fernandes
+neil.f@example.net
+
+Full Stack Developer
+
+2018 - 2023
+
+Ruby, Rails, PostgreSQL

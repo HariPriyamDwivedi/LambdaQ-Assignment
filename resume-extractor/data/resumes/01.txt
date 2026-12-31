@@ -1,0 +1,9 @@
+Aarav Mehta
+Email: aarav.mehta@example.com
+
+AI Engineer
+2022 - Present
+
+Experience: 3 years
+
+Skills: Python, SQL, AWS

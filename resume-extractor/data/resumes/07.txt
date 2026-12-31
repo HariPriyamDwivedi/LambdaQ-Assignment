@@ -1,0 +1,8 @@
+Ishaan Gupta
+ishaan.g@example.com
+
+Python Developer
+
+6 years experience
+
+Django, Python, Redis

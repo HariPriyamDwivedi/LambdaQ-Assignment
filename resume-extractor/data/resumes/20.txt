@@ -1,0 +1,8 @@
+Maya Roy
+maya.roy@example.com
+
+Backend Engineer
+
+Experience: 4 years
+
+Python, FastAPI, Docker

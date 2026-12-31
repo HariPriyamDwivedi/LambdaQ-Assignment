@@ -1,0 +1,8 @@
+Kabir Singh
+kabir.singh@example.net
+
+Junior Developer
+
+Experience: 1 year
+
+Skills: C++, Git

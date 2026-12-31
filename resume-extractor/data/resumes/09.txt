@@ -1,0 +1,8 @@
+Dev Patel
+Email: dev.patel@example.com
+
+Lead Developer
+
+Experience: 8 years
+
+C#, .NET, Azure

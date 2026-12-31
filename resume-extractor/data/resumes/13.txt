@@ -1,0 +1,8 @@
+Vikram Joshi
+Email: vikram.j@example.com
+
+DevOps Engineer
+
+2021 - 2025
+
+Go, Docker, Kubernetes
