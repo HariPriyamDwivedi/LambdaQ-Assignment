@@ -24,6 +24,9 @@ def main():
     if not resume_path.exists():
         parser.error("Resume file does not exist")
 
+    if not resume_path.is_file():
+        parser.error("Resume path is not a file")
+
     text = resume_path.read_text(
         encoding="utf-8"
     )

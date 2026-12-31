@@ -13,6 +13,10 @@ SKILLS = [
     "Pandas", "PHP", "Laravel", "MySQL", "MongoDB"
 ]
 
+# Skills that are also ordinary words or letters. These only count
+# when they appear like an item in a list or after "in", "with", "using".
+AMBIGUOUS_SKILLS = {"C", "R", "Go"}
+
 EMAIL_RE = re.compile(
     r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"
 )
@@ -23,12 +27,38 @@ EXPLICIT_YEARS_RE = re.compile(
 )
 
 YEARS_PHRASE_RE = re.compile(
-    r"(?i)\b(\d+(?:\.\d+)?)\s*\+?\s*years?\s+(?:of\s+)?experience\b"
+    r"(?i)\b(\d+(?:\.\d+)?)\s*\+?\s*years?\s+(?:of\s+)?"
+    r"(?:(?:total|overall|professional|relevant|industry|work|working)\s+)*"
+    r"experience\b"
 )
 
 DATE_RANGE_RE = re.compile(
-    r"(?i)\b((?:19|20)\d{2})\s*(?:-|–|to)\s*"
+    r"(?i)\b((?:19|20)\d{2})\s*(?:-|–|—|to)\s*"
     r"(present|current|(?:19|20)\d{2})\b"
+)
+
+# Job titles and section headings that look like names.
+NOT_A_NAME_RE = re.compile(
+    r"(?i)\b(resume|curriculum vitae|engineer|developer|analyst|"
+    r"manager|designer|scientist|consultant|architect|administrator|"
+    r"specialist|assistant|director|intern|"
+    r"summary|objective|profile|skills|experience|education|"
+    r"employment|projects|certifications|contact)\b"
+)
+
+EDUCATION_HEADING_RE = re.compile(
+    r"(?i)^\s*(?:education|academic background|qualifications)\s*(?::|$)"
+)
+
+OTHER_HEADING_RE = re.compile(
+    r"(?i)^\s*(?:(?:work|professional|career|employment)\s+)?"
+    r"(?:experience|employment|history|"
+    r"skills|technical skills|projects|certifications|summary)\s*:?\s*$"
+)
+
+DEGREE_RE = re.compile(
+    r"(?i)\b(?:b\.?sc|m\.?sc|b\.?tech|m\.?tech|b\.?a|m\.?b\.?a|ph\.?d|"
+    r"bachelor(?:'?s)?|master'?s|master of|diploma|degree)\b"
 )
 
 
@@ -59,10 +89,7 @@ def extract_name(lines):
                 r"(?:\s+[A-Za-z][A-Za-z.'-]*){1,3}",
                 candidate
             )
-            and not re.search(
-                r"(?i)\b(resume|curriculum vitae|engineer|developer|analyst)\b",
-                candidate
-            )
+            and not NOT_A_NAME_RE.search(candidate)
         ):
             return candidate
 
@@ -77,6 +104,33 @@ def extract_email(text):
     matches = EMAIL_RE.findall(text)
 
     return matches[0] if matches else None
+
+
+def remove_education(text):
+    """
+    Drop education lines so study years are not counted as work.
+    """
+
+    kept = []
+
+    in_education = False
+
+    for line in text.splitlines():
+
+        if EDUCATION_HEADING_RE.match(line):
+
+            # "Education: BSc 2014 - 2018" is one line, not a section.
+            in_education = not re.search(r"\d", line)
+
+            continue
+
+        if OTHER_HEADING_RE.match(line):
+            in_education = False
+
+        if not in_education and not DEGREE_RE.search(line):
+            kept.append(line)
+
+    return "\n".join(kept)
 
 
 def extract_experience(text):
@@ -100,7 +154,7 @@ def extract_experience(text):
 
     current_year = date.today().year
 
-    for start, end in DATE_RANGE_RE.findall(text):
+    for start, end in DATE_RANGE_RE.findall(remove_education(text)):
 
         start = int(start)
 
@@ -139,6 +193,28 @@ def extract_experience(text):
     return round(total, 1)
 
 
+def skill_pattern(skill):
+    """
+    Build the regex that finds one skill in resume text.
+    """
+
+    if skill in AMBIGUOUS_SKILLS:
+
+        return (
+            r"(?m)(?:^[ \t]*(?:[-*•][ \t]+)?|[,;:|/(•][ \t]*"
+            r"|\b(?:and|or|in|with|using)[ \t]+)"
+            + re.escape(skill)
+            + r"(?=[ \t]*(?:$|[,;|/()•]|\.(?!\w)|(?:and|or)\b))"
+        )
+
+    # A dot ends the skill unless more text follows it (Node.js).
+    return (
+        r"(?<![\w.+#])"
+        + re.escape(skill)
+        + r"(?![\w+#]|\.\w)"
+    )
+
+
 def extract_skills(text):
     """
     Match known skills using token boundaries.
@@ -148,13 +224,7 @@ def extract_skills(text):
 
     for skill in SKILLS:
 
-        pattern = (
-            r"(?<![\w.+#])"
-            + re.escape(skill)
-            + r"(?![\w.+#])"
-        )
-
-        if re.search(pattern, text, re.IGNORECASE):
+        if re.search(skill_pattern(skill), text, re.IGNORECASE):
             found.append(skill)
 
     return found

@@ -28,6 +28,7 @@ It does not use an LLM or external API.
 ## Project structure
 
 src/
+    __init__.py
     extractor.py
     cli.py
 
@@ -37,6 +38,7 @@ data/
 
 evaluation/
     evaluate.py
+    experiment.py
 
 tests/
     test_extractor.py
@@ -44,6 +46,7 @@ tests/
 README.md
 NOTES.md
 requirements.txt
+pytest.ini
 
 ## Requirements
 
@@ -54,9 +57,9 @@ requirements.txt
 
 Clone the repository:
 
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/HariPriyamDwivedi/LambdaQ-Assignment.git
 
-cd resume-extractor
+cd LambdaQ-Assignment/resume-extractor
 
 Create virtual environment:
 
@@ -132,6 +135,10 @@ All email addresses use reserved example domains.
   or calendar-year date ranges.
 - Month-level date calculations are not supported.
 - Skills are limited to a predefined dictionary.
+- Go, C and R are only detected in lists or after words
+  like "in", "with" or "using", to avoid matching ordinary text.
+- Study years are ignored only when an Education heading
+  or a degree name marks them.
 - Multiple email addresses are not disambiguated.
 - Multilingual names are not fully supported.
 

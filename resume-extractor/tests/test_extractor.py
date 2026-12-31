@@ -2,6 +2,9 @@ import json
 
 from pathlib import Path
 
+import pytest
+
+from src import cli
 from src.extractor import extract_resume
 
 
@@ -128,3 +131,73 @@ def test_output_schema():
         "total_years_experience",
         "skills"
     }
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("I know Python.", {"Python"}),
+    ("I use Node.js. I also use C++.", {"Node.js", "C++"}),
+    ("Ready to go. I go to work", set()),
+    ("Vitamin C, R & D", set()),
+    ("Go-getter", set()),
+    ("Skills: Python, Go and R.", {"Python", "Go", "R"}),
+    ("- C\n- Go", {"C", "Go"}),
+    ("C/C++", {"C", "C++"}),
+    ("Built services in Go", {"Go"}),
+])
+def test_skill_boundaries(text, expected):
+
+    assert set(extract_resume(text)["skills"]) == expected
+
+
+@pytest.mark.parametrize("header", [
+    "Product Manager",
+    "Summary of skills",
+    "Work Experience",
+    "Data Scientist",
+])
+def test_titles_and_headings_are_not_names(header):
+
+    result = extract_resume(f"{header}\nJohn Smith")
+
+    assert result["name"] == "John Smith"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("BSc 2014 - 2018\nDeveloper 2020 - 2023", 3),
+    ("Education\nState University\n2014 - 2018\n"
+     "Experience\nDeveloper\n2020 - 2023", 3),
+    ("Experience\n2020 - 2023\nEducation:\n2014 - 2018", 3),
+    ("Education: State University 2014 - 2018\n"
+     "Developer 2020 - 2023", 3),
+    ("Education\n2014 - 2018", None),
+    ("Scrum Master 2020 - 2023", 3),
+    ("University Lecturer 2020 - 2023", 3),
+    ("Education Officer\n2020 - 2023", 3),
+    ("Education\n2014 - 2018\nCareer History\n2020 - 2023", 3),
+])
+def test_education_years_are_not_experience(text, expected):
+
+    assert extract_resume(text)["total_years_experience"] == expected
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("10+ years of professional experience", 10),
+    ("4 years relevant work experience", 4),
+    ("2020 \u2014 2023", 3),
+    ("2020 \u2013 2023", 3),
+])
+def test_experience_formats(text, expected):
+
+    assert extract_resume(text)["total_years_experience"] == expected
+
+
+def test_cli_rejects_folder(tmp_path, monkeypatch, capsys):
+
+    monkeypatch.setattr("sys.argv", ["cli", str(tmp_path)])
+
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+
+    assert error.value.code == 2
+
+    assert "not a file" in capsys.readouterr().err
