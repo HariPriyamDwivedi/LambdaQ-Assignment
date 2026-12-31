@@ -1,0 +1,13 @@
+Madonna
+madonna@example.com
+
+WORK EXPERIENCE
+
+AI Engineer
+January 2023 - Present
+
+Developed machine learning solutions using
+Python, PyTorch, NLP and TensorFlow.
+
+SKILLS
+Python, PyTorch, NLP, TensorFlow

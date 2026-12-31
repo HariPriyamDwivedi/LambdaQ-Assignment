@@ -298,3 +298,22 @@ def test_complex_resume_extraction(
 def test_skill_aliases(text, expected):
     result = extract_resume(text)
     assert result["skills"] == expected
+    
+@pytest.mark.parametrize(
+    "name",
+    [
+        "José García",
+        "François Müller",
+        "Søren Nielsen",
+        "李 小龍",
+        "محمد علي",
+        "Māori Tāmati",
+        "Madonna",
+        "Élodie Durand",
+        "İpek Yılmaz",
+        "Łukasz Kowalski",
+    ],
+)
+def test_multilingual_names(name):
+    result = extract_resume(f"{name}\nemail: test@example.com")
+    assert result["name"] == name

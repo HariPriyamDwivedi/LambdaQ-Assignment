@@ -1,0 +1,13 @@
+CONTACT
+Email: elodie.durand@example.com
+
+PROFESSIONAL EXPERIENCE
+
+Backend Developer
+April 2021 - March 2024
+
+Developed services using Go, Docker,
+MongoDB and AWS.
+
+TECHNICAL SKILLS
+Go, Docker, MongoDB, AWS

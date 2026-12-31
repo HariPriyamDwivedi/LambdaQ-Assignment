@@ -1,0 +1,14 @@
+PRIYA SHARMA
+Senior Software Developer
+priya.sharma@gmail.com | +91 9876543210
+
+PROFESSIONAL EXPERIENCE
+
+Software Developer | TechNova Solutions
+January 2021 – December 2024
+
+Developed backend applications using Python, Django,
+PostgreSQL and Redis.
+
+EDUCATION
+B.Tech Computer Science

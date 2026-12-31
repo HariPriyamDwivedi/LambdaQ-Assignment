@@ -158,19 +158,18 @@ def normalize_text(text):
 # NAME EXTRACTION
 # ---------------------------------------------------------
 
-def is_name_candidate(candidate):
+def is_name_candidate(candidate, allow_single=False):
     """Check whether a line could represent a person's name."""
 
     candidate = unicodedata.normalize("NFC", candidate.strip())
-
     words = candidate.split()
 
-    if not 2 <= len(words) <= 4:
+    min_words = 1 if allow_single else 2
+
+    if not min_words <= len(words) <= 4:
         return False
 
     for word in words:
-
-        # Permit Unicode letters, apostrophes, periods and hyphens.
         cleaned = word.replace("'", "").replace("’", "")
         cleaned = cleaned.replace("-", "").replace(".", "")
 
@@ -185,34 +184,41 @@ def is_name_candidate(candidate):
 
 def extract_name(lines):
     """Extract names from explicit labels or document headers."""
+        # A resume containing only one word may be a single-word name.
+    if len(lines) == 1 and is_name_candidate(lines[0], allow_single=True):
+        return lines[0].strip()
 
     # Explicit name labels have priority.
     for line in lines[:12]:
-
         match = re.match(
             r"(?i)^\s*(?:full\s+)?name\s*[:\-]\s*(.+?)\s*$",
             line
         )
-
         if match:
             candidate = match.group(1).strip()
-
-            if is_name_candidate(candidate):
+            if is_name_candidate(candidate, allow_single=True):
                 return candidate
 
-    # Try plausible names in the header.
-    for line in lines[:10]:
-
+    # Try plausible names in the document header.
+    for index, line in enumerate(lines[:10]):
         candidate = re.sub(r"\s*\|.*$", "", line).strip()
 
-        # Remove common contact prefixes.
         candidate = re.sub(
             r"(?i)^(?:mr|mrs|ms|dr)\.?\s+",
             "",
             candidate
         )
 
-        if is_name_candidate(candidate):
+        # Allow a single-word name only on the first non-empty line
+        # when contact information follows shortly afterwards.
+        has_contact = any(
+            "@" in contact_line
+            for contact_line in lines[index + 1:index + 4]
+        )
+
+        allow_single = index == 0 and has_contact
+
+        if is_name_candidate(candidate, allow_single=allow_single):
             return candidate
 
     return None
@@ -484,12 +490,37 @@ def extract_skills(text):
 
     # If no dedicated skill section exists, use the original
     # whole-resume extraction strategy as a fallback.
-    search_text = (
-        "\n".join(skill_lines)
-        if found_skill_section
-        else text
-    )
+        # If no dedicated skill section exists, scan only content
+    # outside recognized non-skill sections.
+    if found_skill_section:
+        search_text = "\n".join(skill_lines)
+    else:
+        # Scan the resume while excluding education content.
+        # Experience and project descriptions may contain useful skills.
+        fallback_lines = []
+        education_headers = {
+            "education",
+            "academic background",
+        }
 
+        section_headers = skill_headers | non_skill_headers
+        in_education_section = False
+
+        for line in lines:
+            header = line.lower().strip(" :|-•\t")
+
+            if header in education_headers:
+                in_education_section = True
+                continue
+
+            if header in section_headers:
+                in_education_section = False
+                continue
+
+            if not in_education_section:
+                fallback_lines.append(line)
+
+        search_text = "\n".join(fallback_lines)
     found = []
 
     for canonical, aliases in SKILL_ALIASES.items():

@@ -1,0 +1,72 @@
+[
+  {
+    "file": "01.txt",
+    "name": "PRIYA SHARMA",
+    "email": "priya.sharma@gmail.com",
+    "total_years_experience": 4.0,
+    "skills": ["Python", "Django", "PostgreSQL", "Redis"]
+  },
+  {
+    "file": "02.txt",
+    "name": "Daniel O'Connor",
+    "email": "daniel.oconnor@example.com",
+    "total_years_experience": 3.5,
+    "skills": ["Java", "Spring Boot", "Docker", "AWS"]
+  },
+  {
+    "file": "03.txt",
+    "name": "MICHAEL CHEN",
+    "email": "michael.chen@example.com",
+    "total_years_experience": 3.0,
+    "skills": ["React", "Node.js", "JavaScript", "MongoDB"]
+  },
+  {
+    "file": "04.txt",
+    "name": "Łukasz Kowalski",
+    "email": "lukasz.k@example.com",
+    "total_years_experience": 3.5,
+    "skills": ["Python", "Flask", "MySQL", "Linux"]
+  },
+  {
+    "file": "05.txt",
+    "name": "AMINA HASSAN",
+    "email": null,
+    "total_years_experience": 5.0,
+    "skills": ["SQL", "Excel", "Power BI", "Python"]
+  },
+  {
+    "file": "06.txt",
+    "name": "Robert Miller",
+    "email": "robert.miller@example.com",
+    "total_years_experience": null,
+    "skills": ["C++", "C#", ".NET", "Azure", "Kubernetes"]
+  },
+  {
+    "file": "07.txt",
+    "name": "SOPHIA MARTINEZ",
+    "email": "sophia.martinez@example.com",
+    "total_years_experience": 3.1,
+    "skills": ["Python", "TypeScript", "Angular", "FastAPI", "PostgreSQL", "Redis", "Git", "Docker"]
+  },
+  {
+    "file": "08.txt",
+    "name": "Madonna",
+    "email": "madonna@example.com",
+    "total_years_experience": 4.0,
+    "skills": ["Python", "PyTorch", "NLP", "TensorFlow"]
+  },
+  {
+    "file": "09.txt",
+    "name": null,
+    "email": "elodie.durand@example.com",
+    "total_years_experience": 3.0,
+    "skills": ["Go", "Docker", "MongoDB", "AWS"]
+  },
+  {
+    "file": "10.txt",
+    "name": "محمد علي",
+    "email": "mohamed.ali@example.com",
+    "total_years_experience": null,
+    "skills": ["React", "JavaScript", "HTML", "CSS"]
+  }
+]

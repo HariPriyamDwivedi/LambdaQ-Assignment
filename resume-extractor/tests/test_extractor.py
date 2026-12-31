@@ -53,6 +53,58 @@ def test_missing_fields():
 
     assert result["skills"] == []
 
+def test_missing_name_but_email_present():
+    result = extract_resume(
+        "Email: alex@example.com\nExperience: 3 years\nSkills: Python"
+    )
+
+    assert result["name"] is None
+    assert result["email"] == "alex@example.com"
+    assert result["total_years_experience"] == 3
+    assert result["skills"] == ["Python"]
+
+
+def test_missing_email_but_name_present():
+    result = extract_resume(
+        "Alex Smith\nExperience: 3 years\nSkills: Python"
+    )
+
+    assert result["name"] == "Alex Smith"
+    assert result["email"] is None
+    assert result["total_years_experience"] == 3
+    assert result["skills"] == ["Python"]
+
+
+def test_missing_skills():
+    result = extract_resume(
+        "Alex Smith\nEmail: alex@example.com\nExperience: 3 years"
+    )
+
+    assert result["name"] == "Alex Smith"
+    assert result["email"] == "alex@example.com"
+    assert result["total_years_experience"] == 3
+    assert result["skills"] == []
+
+
+def test_missing_experience():
+    result = extract_resume(
+        "Alex Smith\nEmail: alex@example.com\nSkills: Python, Django"
+    )
+
+    assert result["name"] == "Alex Smith"
+    assert result["email"] == "alex@example.com"
+    assert result["total_years_experience"] is None
+    assert set(result["skills"]) == {"Python", "Django"}  
+    
+    
+def test_very_short_resume():
+    result = extract_resume("Alex")
+
+    assert result["name"] == "Alex"
+    assert result["email"] is None
+    assert result["total_years_experience"] is None
+    assert result["skills"] == []      
+
 
 def test_email_extraction():
 

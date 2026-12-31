@@ -1,0 +1,15 @@
+CURRICULUM VITAE
+
+Name: Daniel O'Connor
+Contact: daniel.oconnor@example.com
+
+WORK HISTORY
+
+Backend Engineer
+March 2020 to August 2023
+
+Built REST APIs with Java, Spring Boot,
+Docker and AWS.
+
+TECHNICAL COMPETENCIES
+Java, Spring Boot, Docker, AWS

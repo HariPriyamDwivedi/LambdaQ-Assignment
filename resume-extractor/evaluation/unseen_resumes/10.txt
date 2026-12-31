@@ -1,0 +1,12 @@
+Name: محمد علي
+Email: mohamed.ali@example.com
+
+EDUCATION
+B.Tech Information Technology
+
+PROJECTS
+Created a web application using React,
+JavaScript, HTML and CSS.
+
+SKILLS
+React, JavaScript, HTML, CSS

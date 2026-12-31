@@ -1,0 +1,18 @@
+MICHAEL CHEN
+Full Stack Engineer
+
+PROFILE
+Full stack developer with experience building web applications.
+
+EMPLOYMENT HISTORY
+
+Developer, BrightApps
+2020 - 2023
+
+Worked with React, Node.js, JavaScript and MongoDB.
+
+EDUCATION
+Bachelor of Engineering
+
+CONTACT INFORMATION
+michael.chen@example.com

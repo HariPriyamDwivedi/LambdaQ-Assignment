@@ -1,0 +1,14 @@
+Robert Miller
+robert.miller@example.com
+
+TECHNICAL SKILLS
+C++, C#, .NET, Azure, Kubernetes
+
+PROJECTS
+
+Inventory Management Platform
+Built a scalable application using C#,
+.NET, Azure and Kubernetes.
+
+EDUCATION
+B.Sc. Computer Science

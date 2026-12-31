@@ -1,0 +1,13 @@
+Łukasz Kowalski
+lukasz.k@example.com
+
+EXPERIENCE
+
+Python Developer
+01/2021 - 06/2024
+
+Used Python, Flask, MySQL and Linux
+to build and maintain backend services.
+
+SKILLS
+Python | Flask | MySQL | Linux

@@ -1,0 +1,17 @@
+SOPHIA MARTINEZ
+sophia.martinez@example.com
+
+CAREER PROFILE
+Software engineer with 3 years of experience.
+
+EMPLOYMENT
+Software Engineer
+February 2022 - February 2025
+
+Built web applications and APIs.
+
+TECHNOLOGIES
+Programming: Python, TypeScript
+Frameworks: Angular, FastAPI
+Databases: PostgreSQL, Redis
+Tools: Git, Docker
